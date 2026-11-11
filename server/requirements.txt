@@ -1,0 +1,11 @@
+# ============================================================
+# Dépendances du backend API (image Docker légère, sans IA)
+# ============================================================
+fastapi>=0.115.0
+uvicorn[standard]>=0.30.0
+python-multipart>=0.0.9        # upload de fichiers multipart
+pydantic>=2.7.0
+pydantic-settings>=2.3.0
+sqlalchemy>=2.0.30
+pillow>=10.3.0                 # lecture/validation d'images, rendu PDF
+pypdfium2>=4.30.0              # PDF -> images (licence permissive, remplace PyMuPDF/AGPL)

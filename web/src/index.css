@@ -1,0 +1,6 @@
+@import "tailwindcss";
+
+/* Fond sombre permanent : application de lecture de scans */
+html {
+  color-scheme: dark;
+}

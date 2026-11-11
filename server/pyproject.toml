@@ -1,0 +1,25 @@
+[project]
+name = "scantrad-auto"
+version = "1.0.0"
+description = "Traduction automatisée de manhua/manhwa : OCR, traduction et réinsertion du texte dans les bulles."
+requires-python = ">=3.11"
+license = { text = "MIT" }
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+# E/F : erreurs pyflakes & pycodestyle, I : tri des imports,
+# B : bugs probables (bugbear), UP : modernisation du code.
+select = ["E", "F", "I", "B", "UP"]
+ignore = ["E501"]  # longueur de ligne gérée par le formatteur
+
+[tool.ruff.lint.flake8-bugbear]
+# `Depends(...)` en valeur par défaut est LE pattern officiel FastAPI
+extend-immutable-calls = ["fastapi.Depends", "fastapi.Header", "fastapi.Query"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["ignore::DeprecationWarning"]

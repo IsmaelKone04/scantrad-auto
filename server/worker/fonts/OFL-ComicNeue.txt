@@ -1,0 +1,9 @@
+La police Comic Neue (ComicNeue-Bold.ttf) incluse dans ce dossier est
+Copyright 2014 The Comic Neue Project Authors
+(https://github.com/crozynski/comicneue)
+
+Elle est distribuée sous la SIL Open Font License, Version 1.1 (OFL-1.1),
+qui autorise l'utilisation, la modification et la redistribution, y compris
+dans des projets commerciaux, tant que la police elle-même reste sous OFL.
+
+Texte complet de la licence : https://openfontlicense.org/open-font-license-official-text/

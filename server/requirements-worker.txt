@@ -1,0 +1,28 @@
+# ============================================================
+# Dépendances supplémentaires du worker IA
+# (s'ajoutent à requirements.txt ; image Docker lourde)
+# NB : torch est installé séparément dans le Dockerfile avec
+# l'index CPU officiel pour éviter d'embarquer CUDA (~2 Go).
+# ============================================================
+numpy>=1.26.0,<2.0             # <2.0 : compatibilité PaddlePaddle 2.6
+opencv-python-headless>=4.9.0
+paddleocr>=2.7.0,<3.0          # <3.0 : l'API .ocr() change en 3.x
+paddlepaddle>=2.6.1,<2.7
+ultralytics>=8.2.0             # YOLOv8 — détection des bulles
+huggingface-hub>=0.23.0
+transformers>=4.40.0
+sentencepiece>=0.2.0           # tokenizer MarianMT
+sacremoses>=0.1.1              # pré/post-traitement MarianMT
+deepl>=1.17.0                  # moteur de traduction optionnel
+
+# NOTE : simple-lama-inpainting n'est PAS listé ici. Son métadata PyPI
+# (version 0.1.2, la plus récente) épingle `pillow<10.0.0`, en conflit
+# direct avec notre pillow>=10.3.0 (requirements.txt) — un conflit réel,
+# non résoluble en changeant d'autres versions (pip backtrackait alors
+# sans fin sur ultralytics avant d'échouer). Le code de ce petit paquet
+# (simple wrapper PyTorch autour de LaMa) n'a aucune incompatibilité
+# fonctionnelle avec Pillow 10+/OpenCV récents : il est donc installé
+# séparément avec `--no-deps` dans le Dockerfile, ses vraies dépendances
+# (torch, torchvision, fire) étant déjà satisfaites par ultralytics et
+# paddleocr. Filet de sécurité : Inpainter.clean() capture tout échec
+# d'import/exécution et bascule sur OpenCV (Telea) sans jamais planter.

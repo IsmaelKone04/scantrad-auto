@@ -1,0 +1,16 @@
+# Évite d'envoyer au daemon Docker tout ce qui n'est pas nécessaire au build
+.git/
+.github/
+data/
+docs/
+*.md
+!README.md
+.env
+.env.*
+**/__pycache__/
+**/.pytest_cache/
+**/.ruff_cache/
+**/node_modules/
+web/dist/
+.venv/
+models_cache/

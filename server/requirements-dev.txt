@@ -1,0 +1,5 @@
+# Outils de développement et de test (jamais en production)
+pytest>=8.2.0
+httpx>=0.27.0        # client de test FastAPI
+ruff>=0.4.0          # linter + tri des imports
+numpy>=1.26.0        # requis par les tests du pipeline (doublures)

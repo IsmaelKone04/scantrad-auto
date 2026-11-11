@@ -1,0 +1,57 @@
+# ============================================================
+# Scantrad Auto — lancement complet en une commande :
+#     docker compose up -d --build
+#
+# 2 services seulement (contre 7 dans la conception initiale) :
+#   - app    : API FastAPI + interface web      -> http://localhost:8000
+#   - worker : pipeline IA (OCR, traduction…)
+# Ils partagent le volume `scantrad_data` : base SQLite, fichiers
+# uploadés, résultats et cache des modèles IA.
+# ============================================================
+
+services:
+  app:
+    build:
+      context: .
+      target: api
+    image: scantrad-app:latest
+    container_name: scantrad-app
+    ports:
+      - "8000:8000"
+    environment:
+      SCANTRAD_DATA_DIR: /data
+      SCANTRAD_ACCESS_TOKEN: ${SCANTRAD_ACCESS_TOKEN:-}
+      SCANTRAD_MAX_UPLOAD_MB: ${SCANTRAD_MAX_UPLOAD_MB:-500}
+      SCANTRAD_DEEPL_API_KEY: ${SCANTRAD_DEEPL_API_KEY:-}
+    volumes:
+      - scantrad_data:/data
+    restart: unless-stopped
+
+  worker:
+    build:
+      context: .
+      target: worker
+    image: scantrad-worker:latest
+    container_name: scantrad-worker
+    environment:
+      SCANTRAD_DATA_DIR: /data
+      SCANTRAD_DEEPL_API_KEY: ${SCANTRAD_DEEPL_API_KEY:-}
+      SCANTRAD_BUBBLE_MODEL_REPO: ${SCANTRAD_BUBBLE_MODEL_REPO:-ogkalu/comic-speech-bubble-detector}
+      SCANTRAD_BUBBLE_CONFIDENCE: ${SCANTRAD_BUBBLE_CONFIDENCE:-0.4}
+      SCANTRAD_JOB_MAX_ATTEMPTS: ${SCANTRAD_JOB_MAX_ATTEMPTS:-2}
+      SCANTRAD_RENDER_DPI: ${SCANTRAD_RENDER_DPI:-200}
+      HF_HOME: /data/models
+    volumes:
+      - scantrad_data:/data
+    depends_on:
+      app:
+        condition: service_healthy
+    restart: unless-stopped
+    # Les modèles IA sont gourmands : limite mémoire de sécurité
+    deploy:
+      resources:
+        limits:
+          memory: 6g
+
+volumes:
+  scantrad_data:
