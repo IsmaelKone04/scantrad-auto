@@ -17,8 +17,8 @@ export function ProgressBar({ job }: ProgressBarProps) {
   const isDone = job.status === "done";
 
   return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between text-xs text-slate-400">
+    <div className="space-y-3">
+      <div className="flex items-center justify-between text-xs text-[var(--color-text-faint)]">
         <span>
           {isError
             ? "Échec de la traduction"
@@ -26,19 +26,23 @@ export function ProgressBar({ job }: ProgressBarProps) {
               ? "Traduction terminée"
               : stepLabel(job.current_step)}
         </span>
-        <span>{job.progress_pct} %</span>
+        <span className="text-gradient text-sm font-semibold">{job.progress_pct} %</span>
       </div>
 
-      <div className="h-2.5 overflow-hidden rounded-full bg-slate-700">
+      <div className="h-2 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
         <div
-          className={`h-full transition-all duration-700 ${
-            isError ? "bg-red-500" : isDone ? "bg-emerald-500" : "animate-pulse bg-indigo-500"
+          className={`h-full rounded-full transition-all duration-700 ${
+            isError
+              ? "bg-[var(--color-danger)]"
+              : isDone
+                ? "bg-[var(--color-success)]"
+                : "animate-pulse bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-2)]"
           }`}
           style={{ width: `${Math.max(job.progress_pct, 2)}%` }}
         />
       </div>
 
-      <ol className="flex flex-wrap gap-x-3 gap-y-1 text-[11px]">
+      <ol className="flex flex-wrap gap-x-4 gap-y-1 text-[11px]">
         {PIPELINE_STEPS.map((step) => {
           const stepIndex = PIPELINE_STEPS.indexOf(step);
           const currentIndex = PIPELINE_STEPS.indexOf(
@@ -49,13 +53,13 @@ export function ProgressBar({ job }: ProgressBarProps) {
           return (
             <li
               key={step}
-              className={
+              className={`transition-colors duration-200 ${
                 isActive
-                  ? "font-semibold text-indigo-300"
+                  ? "font-semibold text-[var(--color-accent)]"
                   : isPast
-                    ? "text-emerald-400"
-                    : "text-slate-500"
-              }
+                    ? "text-[var(--color-success)]"
+                    : "text-[var(--color-text-faint)]"
+              }`}
             >
               {isPast ? "✓ " : ""}
               {stepLabel(step)}
@@ -65,7 +69,10 @@ export function ProgressBar({ job }: ProgressBarProps) {
       </ol>
 
       {isError && job.error_message && (
-        <p role="alert" className="rounded-lg bg-red-950/60 px-3 py-2 text-xs text-red-300">
+        <p
+          role="alert"
+          className="rounded-xl border border-red-500/20 bg-red-950/30 px-3 py-2 text-xs text-[var(--color-danger)]"
+        >
           {job.error_message}
         </p>
       )}

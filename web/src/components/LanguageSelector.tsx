@@ -6,6 +6,7 @@
 import { useEffect, useState } from "react";
 import { listLanguages } from "../api/client";
 import type { EngineName, LanguagePair, OutputFormat } from "../api/types";
+import { Button } from "./ui/Button";
 
 export interface TranslationChoice {
   pair: LanguagePair;
@@ -38,16 +39,12 @@ export function LanguageSelector({ onLaunch, busy }: LanguageSelectorProps) {
 
   const selected = pairs.find((p) => p.id === pairId) ?? null;
 
-  const selectStyle =
-    "rounded-lg border border-slate-600 bg-slate-800 px-3 py-2 text-sm text-slate-100 " +
-    "focus:border-indigo-400 focus:outline-none";
-
   return (
-    <div className="flex flex-wrap items-end gap-3">
-      <label className="flex flex-col gap-1 text-xs text-slate-400">
+    <div className="flex flex-wrap items-end gap-4">
+      <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--color-text-faint)]">
         Langues
         <select
-          className={selectStyle}
+          className="input-field"
           value={pairId}
           onChange={(e) => setPairId(e.target.value)}
         >
@@ -59,10 +56,10 @@ export function LanguageSelector({ onLaunch, busy }: LanguageSelectorProps) {
         </select>
       </label>
 
-      <label className="flex flex-col gap-1 text-xs text-slate-400">
+      <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--color-text-faint)]">
         Moteur
         <select
-          className={selectStyle}
+          className="input-field"
           value={engine}
           onChange={(e) => setEngine(e.target.value as EngineName)}
         >
@@ -74,10 +71,10 @@ export function LanguageSelector({ onLaunch, busy }: LanguageSelectorProps) {
         </select>
       </label>
 
-      <label className="flex flex-col gap-1 text-xs text-slate-400">
+      <label className="flex flex-col gap-1.5 text-xs font-medium text-[var(--color-text-faint)]">
         Format
         <select
-          className={selectStyle}
+          className="input-field"
           value={outputFormat}
           onChange={(e) => setOutputFormat(e.target.value as OutputFormat)}
         >
@@ -86,17 +83,17 @@ export function LanguageSelector({ onLaunch, busy }: LanguageSelectorProps) {
         </select>
       </label>
 
-      <button
-        type="button"
-        disabled={busy || !selected}
+      <Button
+        variant="primary"
+        loading={busy}
+        disabled={!selected}
         onClick={() => selected && onLaunch({ pair: selected, engine, outputFormat })}
-        className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white transition
-                   hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50"
+        className="tracking-tight"
       >
         {busy ? "Lancement…" : "Traduire"}
-      </button>
+      </Button>
 
-      {error && <p className="w-full text-xs text-red-400">{error}</p>}
+      {error && <p className="w-full text-xs text-[var(--color-danger)]">{error}</p>}
     </div>
   );
 }

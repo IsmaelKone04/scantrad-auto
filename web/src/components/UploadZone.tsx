@@ -7,6 +7,7 @@ import { useCallback, useRef, useState } from "react";
 import type { DragEvent, ChangeEvent } from "react";
 import { uploadChapter } from "../api/client";
 import type { Chapter } from "../api/types";
+import { useToast } from "./ui/Toast";
 
 const ALLOWED_EXTENSIONS = [".cbz", ".zip", ".pdf"];
 const MAX_SIZE_MB = 500;
@@ -21,6 +22,7 @@ export function UploadZone({ onUploadComplete }: UploadZoneProps) {
   const [fileName, setFileName] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const toast = useToast();
 
   const handleFile = useCallback(
     async (file: File) => {
@@ -39,14 +41,17 @@ export function UploadZone({ onUploadComplete }: UploadZoneProps) {
       try {
         const chapter = await uploadChapter(file, setProgress);
         onUploadComplete(chapter);
+        toast.success(`"${chapter.original_filename}" importé avec succès.`);
       } catch (err) {
-        setError(err instanceof Error ? err.message : "Échec de l'upload.");
+        const message = err instanceof Error ? err.message : "Échec de l'upload.";
+        setError(message);
+        toast.error(message);
       } finally {
         setProgress(null);
         setFileName(null);
       }
     },
-    [onUploadComplete],
+    [onUploadComplete, toast],
   );
 
   const onDrop = useCallback(
@@ -86,10 +91,10 @@ export function UploadZone({ onUploadComplete }: UploadZoneProps) {
         }}
         onDragLeave={() => setDragActive(false)}
         onDrop={onDrop}
-        className={`cursor-pointer rounded-2xl border-2 border-dashed p-10 text-center transition-colors ${
+        className={`cursor-pointer rounded-2xl border-2 border-dashed p-12 text-center backdrop-blur-xl transition-all duration-200 ${
           dragActive
-            ? "border-indigo-400 bg-indigo-950/40"
-            : "border-slate-600 bg-slate-800/40 hover:border-indigo-500"
+            ? "border-[var(--color-accent)] bg-[var(--color-accent-soft)] scale-[1.01]"
+            : "border-[var(--color-border-strong)] bg-[color-mix(in_srgb,var(--color-surface)_55%,transparent)] hover:border-[var(--color-accent)]"
         }`}
       >
         <input
@@ -101,31 +106,34 @@ export function UploadZone({ onUploadComplete }: UploadZoneProps) {
         />
         {uploading ? (
           <div className="space-y-3">
-            <p className="text-sm text-slate-300">
-              Envoi de <span className="font-semibold text-white">{fileName}</span>…
+            <p className="text-sm text-[var(--color-text-muted)]">
+              Envoi de <span className="font-semibold text-[var(--color-text)]">{fileName}</span>…
             </p>
-            <div className="mx-auto h-2 w-64 overflow-hidden rounded-full bg-slate-700">
+            <div className="mx-auto h-2 w-64 overflow-hidden rounded-full bg-[var(--color-surface-2)]">
               <div
-                className="h-full bg-indigo-500 transition-all"
+                className="h-full rounded-full bg-gradient-to-r from-[var(--color-accent)] to-[var(--color-accent-2)] transition-all"
                 style={{ width: `${progress ?? 0}%` }}
               />
             </div>
-            <p className="text-xs text-slate-400">{progress ?? 0} %</p>
+            <p className="text-xs text-[var(--color-text-faint)]">{progress ?? 0} %</p>
           </div>
         ) : (
           <>
             <p className="text-3xl">📥</p>
-            <p className="mt-2 font-medium text-slate-200">
+            <p className="mt-3 font-medium tracking-tight text-[var(--color-text)]">
               Glissez un chapitre ici, ou cliquez pour parcourir
             </p>
-            <p className="mt-1 text-sm text-slate-400">
+            <p className="mt-1 text-sm text-[var(--color-text-faint)]">
               CBZ, ZIP ou PDF — {MAX_SIZE_MB} Mo max
             </p>
           </>
         )}
       </div>
       {error && (
-        <p role="alert" className="mt-3 rounded-lg bg-red-950/60 px-4 py-2 text-sm text-red-300">
+        <p
+          role="alert"
+          className="mt-3 rounded-xl border border-red-500/20 bg-red-950/30 px-4 py-2 text-sm text-[var(--color-danger)]"
+        >
           {error}
         </p>
       )}

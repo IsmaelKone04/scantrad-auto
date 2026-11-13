@@ -5,6 +5,8 @@
  */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Button } from "./ui/Button";
+import { Skeleton } from "./ui/Skeleton";
 
 interface ReaderProps {
   /** Nombre total de pages. */
@@ -41,18 +43,18 @@ function LazyPage({ src, index }: { src: string; index: number }) {
     <div ref={ref} className="flex min-h-40 w-full items-center justify-center">
       {visible ? (
         failed ? (
-          <p className="py-10 text-sm text-red-400">Page {index + 1} indisponible</p>
+          <p className="py-10 text-sm text-[var(--color-danger)]">Page {index + 1} indisponible</p>
         ) : (
           <img
             src={src}
             alt={`Page ${index + 1}`}
             loading="lazy"
             onError={() => setFailed(true)}
-            className="w-full max-w-3xl select-none"
+            className="w-full max-w-3xl select-none rounded-lg"
           />
         )
       ) : (
-        <p className="py-10 text-xs text-slate-600">Page {index + 1}…</p>
+        <Skeleton className="h-64 w-full max-w-3xl" />
       )}
     </div>
   );
@@ -93,34 +95,26 @@ export function Reader({ pageCount, pageUrl, altPageUrl, altLabel }: ReaderProps
   }, []);
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-3">
       <div className="flex items-center justify-between">
-        <p className="text-xs text-slate-400">
+        <p className="text-xs text-[var(--color-text-faint)]">
           {pageCount} page{pageCount > 1 ? "s" : ""} — molette ou flèches pour naviguer
         </p>
         <div className="flex gap-2">
           {altPageUrl && (
-            <button
-              type="button"
-              onClick={() => setShowAlt((v) => !v)}
-              className="rounded-lg border border-slate-600 px-3 py-1 text-xs text-slate-300 hover:border-indigo-400"
-            >
+            <Button variant="secondary" onClick={() => setShowAlt((v) => !v)}>
               {showAlt ? "Voir la traduction" : (altLabel ?? "Voir la VO")}
-            </button>
+            </Button>
           )}
-          <button
-            type="button"
-            onClick={toggleFullscreen}
-            className="rounded-lg border border-slate-600 px-3 py-1 text-xs text-slate-300 hover:border-indigo-400"
-          >
+          <Button variant="secondary" onClick={toggleFullscreen}>
             ⛶ Plein écran
-          </button>
+          </Button>
         </div>
       </div>
 
       <div
         ref={containerRef}
-        className="max-h-[80vh] overflow-y-auto rounded-xl bg-black/40 p-2"
+        className="max-h-[80vh] overflow-y-auto rounded-2xl border border-[var(--color-border)] bg-black/40 p-2"
       >
         {Array.from({ length: pageCount }, (_, index) => (
           <LazyPage
