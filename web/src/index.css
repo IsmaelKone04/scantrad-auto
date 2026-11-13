@@ -2,26 +2,47 @@
 @import "tailwindcss";
 
 /* ------------------------------------------------------------------ */
-/* Design tokens (Tailwind 4 @theme) — base sombre premium            */
+/* Design tokens (Tailwind 4 @theme) — clair par défaut, blanc moderne */
+/* + bleu corporate ; bascule nuit via data-theme="dark" sur <html>    */
 /* ------------------------------------------------------------------ */
 @theme {
-  --color-bg: #09090b;
-  --color-surface: #111113;
-  --color-surface-2: #17171b;
-  --color-border: rgba(255, 255, 255, 0.08);
-  --color-border-strong: rgba(255, 255, 255, 0.14);
-  --color-accent: #7c5cfc;
-  --color-accent-2: #6366f1;
-  --color-accent-soft: rgba(124, 92, 252, 0.16);
-  --color-text: #f4f4f5;
-  --color-text-muted: #a1a1aa;
-  --color-text-faint: #6b6b74;
-  --color-danger: #f87171;
-  --color-success: #34d399;
+  --color-bg: #f6f8fb;
+  --color-surface: #ffffff;
+  --color-surface-2: #eef1f6;
+  --color-border: rgba(15, 23, 42, 0.08);
+  --color-border-strong: rgba(15, 23, 42, 0.14);
+  --color-accent: #2563eb;
+  --color-accent-2: #3b82f6;
+  --color-accent-soft: rgba(37, 99, 235, 0.1);
+  --color-text: #0f172a;
+  --color-text-muted: #51607a;
+  --color-text-faint: #8893a8;
+  --color-danger: #dc2626;
+  --color-success: #16a34a;
   --font-sans: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, sans-serif;
 }
 
+:root[data-theme="dark"] {
+  --color-bg: #0b1220;
+  --color-surface: #121a2b;
+  --color-surface-2: #182236;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
+  --color-accent: #3b82f6;
+  --color-accent-2: #60a5fa;
+  --color-accent-soft: rgba(59, 130, 246, 0.18);
+  --color-text: #f1f5f9;
+  --color-text-muted: #a3b0c6;
+  --color-text-faint: #64748b;
+  --color-danger: #f87171;
+  --color-success: #34d399;
+}
+
 html {
+  color-scheme: light;
+}
+
+html[data-theme="dark"] {
   color-scheme: dark;
 }
 
@@ -30,6 +51,7 @@ body {
   color: var(--color-text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
+  transition: background-color 250ms ease, color 250ms ease;
 }
 
 /* ------------------------------------------------------------------ */
@@ -42,6 +64,7 @@ body {
   pointer-events: none;
   overflow: hidden;
   background: var(--color-bg);
+  transition: background-color 250ms ease;
 }
 
 .bg-mesh::before,
@@ -52,8 +75,13 @@ body {
   height: 60vmax;
   border-radius: 50%;
   filter: blur(90px);
-  opacity: 0.16;
+  opacity: 0.12;
   will-change: transform;
+}
+
+:root[data-theme="dark"] .bg-mesh::before,
+:root[data-theme="dark"] .bg-mesh::after {
+  opacity: 0.18;
 }
 
 .bg-mesh::before {
@@ -84,9 +112,13 @@ body {
   inset: 0;
   z-index: 1;
   pointer-events: none;
-  opacity: 0.035;
+  opacity: 0.025;
   mix-blend-mode: overlay;
   background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='120' height='120'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+}
+
+:root[data-theme="dark"] .bg-grain {
+  opacity: 0.035;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -105,14 +137,24 @@ body {
     isolation: isolate;
     border-radius: 1.25rem;
     border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 92%, transparent);
     backdrop-filter: blur(18px);
-    transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease;
+    box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    transition: border-color 200ms ease, transform 200ms ease, box-shadow 200ms ease, background-color 250ms ease;
+  }
+
+  :root[data-theme="dark"] .glass-card {
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+    box-shadow: none;
   }
 
   .glass-card:hover {
     border-color: var(--color-border-strong);
     transform: translateY(-1px);
+    box-shadow: 0 8px 30px -8px rgba(15, 23, 42, 0.16);
+  }
+
+  :root[data-theme="dark"] .glass-card:hover {
     box-shadow: 0 8px 30px -8px rgba(0, 0, 0, 0.5);
   }
 
@@ -159,13 +201,13 @@ body {
     letter-spacing: -0.01em;
     color: white;
     background: linear-gradient(135deg, var(--color-accent), var(--color-accent-2));
-    box-shadow: 0 0 0 1px rgba(124, 92, 252, 0.35), 0 6px 20px -4px rgba(124, 92, 252, 0.45);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.3), 0 6px 20px -4px rgba(37, 99, 235, 0.4);
     transition: transform 150ms ease, box-shadow 200ms ease, filter 200ms ease;
   }
 
   .btn-primary:hover:not(:disabled) {
     filter: brightness(1.08);
-    box-shadow: 0 0 0 1px rgba(124, 92, 252, 0.5), 0 8px 26px -4px rgba(124, 92, 252, 0.6);
+    box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.45), 0 8px 26px -4px rgba(37, 99, 235, 0.55);
   }
 
   .btn-primary:active:not(:disabled) {
@@ -209,7 +251,7 @@ body {
     font-size: 0.8125rem;
     color: var(--color-text-muted);
     border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-surface) 60%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
     backdrop-filter: blur(12px);
     transition: border-color 180ms ease, color 180ms ease, transform 150ms ease, background 180ms ease;
   }
@@ -232,7 +274,7 @@ body {
   .input-field {
     border-radius: 0.75rem;
     border: 1px solid var(--color-border);
-    background: color-mix(in srgb, var(--color-surface) 80%, transparent);
+    background: color-mix(in srgb, var(--color-surface) 90%, transparent);
     padding: 0.5rem 0.75rem;
     font-size: 0.875rem;
     color: var(--color-text);
@@ -243,6 +285,32 @@ body {
     outline: none;
     border-color: var(--color-accent);
     box-shadow: 0 0 0 3px var(--color-accent-soft);
+  }
+
+  /* -------------------------------------------------------------- */
+  /* Bascule de thème (jour / nuit)                                   */
+  /* -------------------------------------------------------------- */
+  .theme-toggle {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border-radius: 9999px;
+    border: 1px solid var(--color-border);
+    background: color-mix(in srgb, var(--color-surface) 70%, transparent);
+    color: var(--color-text-muted);
+    transition: border-color 180ms ease, color 180ms ease, transform 150ms ease, background 180ms ease;
+  }
+
+  .theme-toggle:hover {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+    background: var(--color-accent-soft);
+  }
+
+  .theme-toggle:active {
+    transform: scale(0.94);
   }
 
   /* -------------------------------------------------------------- */
@@ -263,10 +331,19 @@ body {
     background: linear-gradient(
       90deg,
       transparent,
-      rgba(255, 255, 255, 0.06),
+      rgba(15, 23, 42, 0.06),
       transparent
     );
     animation: skeletonShimmer 1.6s ease-in-out infinite;
+  }
+
+  :root[data-theme="dark"] .skeleton::after {
+    background: linear-gradient(
+      90deg,
+      transparent,
+      rgba(255, 255, 255, 0.06),
+      transparent
+    );
   }
 
   @keyframes skeletonShimmer {

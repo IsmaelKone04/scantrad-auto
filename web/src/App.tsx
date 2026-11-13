@@ -4,10 +4,12 @@ import { Route, Routes } from "react-router-dom";
 import { HomePage } from "./pages/HomePage";
 import { ChapterPage } from "./pages/ChapterPage";
 import { ToastProvider } from "./components/ui/Toast";
+import { ThemeProvider, ThemeToggle } from "./components/ui/Theme";
 
 export function App() {
   return (
-    <ToastProvider>
+    <ThemeProvider>
+      <ToastProvider>
       <div className="relative min-h-screen text-[var(--color-text)]">
         <div className="bg-mesh" />
         <div className="bg-grain" />
@@ -18,17 +20,17 @@ export function App() {
               <svg width="34" height="34" viewBox="0 0 32 32" aria-hidden className="shrink-0">
                 <defs>
                   <linearGradient id="logo-grad" x1="0" y1="0" x2="1" y2="1">
-                    <stop offset="0" stopColor="#7c5cfc" />
-                    <stop offset="1" stopColor="#6366f1" />
+                    <stop offset="0" stopColor="#2563eb" />
+                    <stop offset="1" stopColor="#3b82f6" />
                   </linearGradient>
                 </defs>
                 <rect x="2" y="4" width="28" height="22" rx="7" fill="url(#logo-grad)" />
-                <path d="M10 26l-2 4 7-4z" fill="#6366f1" />
+                <path d="M10 26l-2 4 7-4z" fill="#3b82f6" />
                 <text x="16" y="19" textAnchor="middle" fontSize="11" fill="white" fontFamily="sans-serif">
                   译→FR
                 </text>
               </svg>
-              <div>
+              <div className="flex-1">
                 <h1 className="text-lg font-semibold tracking-tight text-[var(--color-text)]">
                   Scantrad <span className="text-gradient">Auto</span>
                 </h1>
@@ -36,6 +38,7 @@ export function App() {
                   Traduction automatisée de manhua &amp; manhwa — 100 % locale et open source
                 </p>
               </div>
+              <ThemeToggle />
             </div>
           </header>
 
@@ -51,6 +54,7 @@ export function App() {
           </footer>
         </div>
       </div>
-    </ToastProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }

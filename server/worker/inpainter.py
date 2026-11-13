@@ -62,7 +62,15 @@ class Inpainter:
                 pil_image = Image.fromarray(cv2.cvtColor(image, cv2.COLOR_BGR2RGB))
                 pil_mask = Image.fromarray(dilated)
                 result = self._lama(pil_image, pil_mask)
-                return cv2.cvtColor(np.array(result), cv2.COLOR_RGB2BGR)
+                cleaned = cv2.cvtColor(np.array(result), cv2.COLOR_RGB2BGR)
+                # SimpleLama redimensionne en interne à un multiple de 8 px ;
+                # on revient strictement à la taille d'entrée avant de coller
+                # le résultat dans l'image (sinon le crop ne correspond plus).
+                if cleaned.shape[:2] != image.shape[:2]:
+                    cleaned = cv2.resize(
+                        cleaned, (image.shape[1], image.shape[0]), interpolation=cv2.INTER_LANCZOS4
+                    )
+                return cleaned
             except Exception:
                 logger.exception("Échec LaMa sur cette zone — repli OpenCV")
 
